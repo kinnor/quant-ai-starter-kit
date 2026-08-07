@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quant-ai-framework"
+version = "1.0.0"
+description = "Enterprise-Grade Quantitative AI Trading Framework & Risk Engine by Quantum Gaze Software Inc."
+readme = "README.md"
+authors = [
+  { name = "Quantum Gaze Software Inc.", email = "contact@quantumgaze.software" }
+]
+license = { text = "MIT" }
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "yfinance>=0.2.20",
+    "matplotlib>=3.7.0"
+]
+
+[project.urls]
+"Homepage" = "https://github.com/kinnor/quant-ai-starter-kit"
+"YouTube" = "https://youtube/@QuantumGazeInc"
