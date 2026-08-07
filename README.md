@@ -6,22 +6,24 @@
 
 Welcome to the **Free Quant AI Python Starter Kit** produced by **Quantum Gaze Software Inc.**!
 
-This production-structured repository provides a complete, modular quantitative trading system featuring real-time market data ingestion, multi-asset scanning, paper trading execution ledger, Sharpe Ratio risk engine, backtesting performance analytics, and dark-mode chart visualization.
+This production-structured repository provides a complete, modular quantitative trading system featuring real-time market data ingestion, live trade signal generation with entry/stop-loss/take-profit targets, statistical arbitrage pairs trading, multi-asset scanning, paper trading ledger, Sharpe Ratio risk engine, backtesting performance analytics, and dark-mode chart visualization.
 
 ---
 
-## 📂 Repository Architecture
+## 📂 Repository Architecture & Included Bots
 
 ```text
 quant-ai-starter-kit/
 │
-├── quant_bot.py            # Real-time AI Trading Bot (Data Ingestion, Signals & Position Sizing)
-├── multi_asset_scanner.py  # Multi-Asset Watchlist Scanner (Stocks, Crypto, ETFs Ranked by Momentum)
-├── paper_trader.py         # Interactive Paper Trading Account Ledger & Portfolio JSON Manager
-├── risk_manager.py         # Value-at-Risk (VaR 95%), CVaR & Markowitz Weight Optimization
-├── backtester.py           # Strategy Backtest Engine (CAGR, Sharpe Ratio, Max Drawdown, Win Rate)
-├── visualizer.py           # Dark-Mode Equity Curve & Performance Chart Generator
-└── README.md               # Documentation & Quick-Start Guide
+├── live_stock_signal_bot.py   # Live Real-Time Stock Signal Bot (Entry, Stop-Loss, Take-Profit & R:R Ratios)
+├── mean_reversion_pairs_bot.py# Statistical Arbitrage & Pairs Trading Bot (Z-Score Divergence Strategy)
+├── quant_bot.py               # Autonomous AI Trading Bot (Data Ingestion, Signals & Position Sizing)
+├── multi_asset_scanner.py     # Multi-Asset Watchlist Scanner (Stocks, Crypto, ETFs Ranked by Momentum)
+├── paper_trader.py            # Interactive Paper Trading Account Ledger & Portfolio JSON Manager
+├── risk_manager.py            # Value-at-Risk (VaR 95%), CVaR & Markowitz Weight Optimization
+├── backtester.py              # Strategy Backtest Engine (CAGR, Sharpe Ratio, Max Drawdown, Win Rate)
+├── visualizer.py              # Dark-Mode Equity Curve & Performance Chart Generator
+└── README.md                  # Documentation & Quick-Start Guide
 ```
 
 ---
@@ -35,27 +37,37 @@ cd quant-ai-starter-kit
 pip install pandas numpy yfinance matplotlib
 ```
 
-### 2. Scan Watchlist Assets (Stocks, Crypto, ETFs)
+### 2. Run Live Stock Signals (Entry, Stop-Loss & Take-Profit)
+```bash
+python live_stock_signal_bot.py
+```
+
+### 3. Run Statistical Arbitrage Pairs Trading Bot (NVDA vs AMD)
+```bash
+python mean_reversion_pairs_bot.py
+```
+
+### 4. Scan Watchlist Assets (Stocks, Crypto, ETFs)
 ```bash
 python multi_asset_scanner.py
 ```
 
-### 3. Run the Autonomous Quant AI Bot
+### 5. Run the Autonomous Quant AI Bot
 ```bash
 python quant_bot.py
 ```
 
-### 4. Execute Simulated Paper Trades
+### 6. Execute Simulated Paper Trades
 ```bash
 python paper_trader.py
 ```
 
-### 5. Run Historical Backtest & Analytics
+### 7. Run Historical Backtest & Analytics
 ```bash
 python backtester.py
 ```
 
-### 6. Generate Performance Equity Curve Charts
+### 8. Generate Performance Equity Curve Charts
 ```bash
 python visualizer.py
 ```
@@ -64,31 +76,38 @@ python visualizer.py
 
 ## 📐 Included Quantitative Architecture
 
-### 1. Sharpe Ratio Risk Engine ($SR$)
+### 1. Dynamic Stop-Loss & Take-Profit Targets
+Calculates risk-adjusted execution targets based on volatility ($1:2$ Risk-to-Reward ratio):
+$$\text{Stop Loss} = P_{\text{entry}} - (P_{\text{entry}} \times \text{Risk \%})$$
+$$\text{Take Profit} = P_{\text{entry}} + (\text{Stop Distance} \times \text{RR Ratio})$$
+
+### 2. Statistical Arbitrage Z-Score Spread ($Z$)
+Measures pair price ratio divergence from moving average to trigger mean-reversion entries:
+$$Z = \frac{\text{Ratio}_{AB} - \mu_{\text{Ratio}}}{\sigma_{\text{Ratio}}}$$
+
+### 3. Sharpe Ratio Risk Engine ($SR$)
 Calculates annualized risk-adjusted returns to filter trades with high volatility decay:
 $$\text{Sharpe Ratio} = \frac{E[R_p - R_f]}{\sigma_p} \times \sqrt{252}$$
 
-### 2. Volatility-Adjusted Momentum Scoring
-Evaluates real-time price trend momentum normalized against 20-day standard deviation:
-$$\text{Momentum Score} = \frac{P_{\text{close}} - \text{SMA}_{20}}{\sigma_{20} \times P_{\text{close}} + \epsilon}$$
-
-### 3. Value-at-Risk Engine ($\text{VaR}_{95\%}$)
-Calculates maximum expected drawdown at a 95% confidence interval:
-$$\text{VaR}_{95\%} = \text{Percentile}(\text{Returns}, 5\%)$$
-
 ---
 
-## 📊 Sample Multi-Asset Scanner Output
+## 📊 Sample Live Signal Bot Output
 
 ```text
 ======================================================================
-🏆 QUANT GAZE INC. — MULTI-ASSET RANKING REPORT
+🚨 QUANT GAZE INC. — LIVE STOCK TRADE SIGNALS
 ======================================================================
-ticker   price  sharpe_ratio  momentum_score  volatility_pct         action
- NVDA   124.50          2.45            2.85            2.10  🟢 STRONG BUY
- AAPL   150.20          2.14            2.55            1.45  🟢 STRONG BUY
-  SPY   545.10          1.80            1.20            0.85  🟢 STRONG BUY
-BTC-USD 64500.00        1.42            0.88            3.50     🟡 NEUTRAL
+📌 [NVDA] Action: BUY / LONG (HIGH)
+   • Current Price: $124.50
+   • Stop-Loss    : $122.01
+   • Take-Profit  : $129.48
+   • Risk:Reward  : 1:2.0
+----------------------------------------------------------------------
+📌 [AAPL] Action: BUY / LONG (HIGH)
+   • Current Price: $150.20
+   • Stop-Loss    : $147.20
+   • Take-Profit  : $156.20
+   • Risk:Reward  : 1:2.0
 ======================================================================
 ```
 
