@@ -45,12 +45,18 @@ class LiveStockSignalBot:
             df = yf.download(ticker, period="3mo", interval="1d", progress=False)
             if df.empty or len(df) < 20:
                 raise ValueError("No data")
+            data_source = "LIVE (yfinance)"
         except Exception:
+            # Offline fallback: SYNTHETIC price path so the demo still runs without
+            # market access. Output is explicitly labelled SIMULATED — it must never
+            # be presented as real market data.
+            logger.warning("[%s] Live market data unavailable — using SIMULATED demo data.", ticker)
             dates = pd.date_range(end=datetime.now(), periods=60, freq="B")
             np.random.seed(abs(hash(ticker)) % 1000)
             returns = np.random.normal(0.0015, 0.018, size=len(dates))
             price_path = 120.0 * np.exp(np.cumsum(returns))
             df = pd.DataFrame({'Close': price_path, 'High': price_path*1.01, 'Low': price_path*0.99}, index=dates)
+            data_source = "SIMULATED (market data unavailable)"
 
         close = df['Close']
         latest_price = float(close.iloc[-1].iloc[0] if isinstance(close.iloc[-1], pd.Series) else close.iloc[-1])
@@ -87,6 +93,7 @@ class LiveStockSignalBot:
             "take_profit": take_profit,
             "risk_reward_ratio": f"1:{self.rr_ratio:.1f}",
             "volatility": f"{volatility*100:.2f}%",
+            "data_source": data_source,
             "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         }
 
@@ -104,13 +111,20 @@ class LiveStockSignalBot:
             print(f"   • Stop-Loss    : ${sig['stop_loss']:.2f}")
             print(f"   • Take-Profit  : ${sig['take_profit']:.2f}")
             print(f"   • Risk:Reward  : {sig['risk_reward_ratio']}")
+            print(f"   • Data Source  : {sig['data_source']}")
             print("-" * 55)
 
-        # Export live signals to JSON file
+        simulated = [s['ticker'] for s in signals if s['data_source'].startswith('SIMULATED')]
+        if simulated:
+            print("⚠️  SIMULATED DATA NOTICE: no live market data was available for "
+                  f"{', '.join(simulated)} — those signals are synthetic demo output, "
+                  "not real market signals.")
+
+        # Export signals to JSON file (each record carries its data_source label)
         with open("live_signals.json", "w") as f:
             json.dump(signals, f, indent=4)
 
-        print("💾 Live signals exported to: live_signals.json\n")
+        print("💾 Signals exported to: live_signals.json\n")
         return signals
 
 if __name__ == "__main__":

@@ -8,6 +8,8 @@ Welcome to the **Free Quant AI Python Starter Kit** produced by **Quantum Gaze S
 
 This production-structured repository provides a complete, modular quantitative trading system featuring real-time market data ingestion, live trade signal generation with entry/stop-loss/take-profit targets, statistical arbitrage pairs trading, multi-asset scanning, paper trading ledger, Sharpe Ratio risk engine, backtesting performance analytics, and dark-mode chart visualization.
 
+> **Data honesty note:** the signal bot fetches real market data via yfinance. If live data cannot be fetched (offline, rate-limited), it falls back to clearly labelled **SIMULATED** demo data — every signal carries a `data_source` field (`LIVE (yfinance)` or `SIMULATED (market data unavailable)`) in both the console output and `live_signals.json`. Simulated output is for demonstrating the pipeline only and must never be treated as market data. This is an educational starter kit, not financial advice.
+
 ---
 
 ## 📂 Repository Architecture & Included Bots
