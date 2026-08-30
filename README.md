@@ -17,6 +17,8 @@ This production-structured repository provides a complete, modular quantitative 
 ```text
 quant-ai-starter-kit/
 │
+├── dashboard.py               # Interactive Dark-Mode Web Dashboard (Streamlit UI with Live Charts & Signals)
+├── notifiers.py               # Real-Time Discord & Telegram Webhook Alert Dispatcher
 ├── live_stock_signal_bot.py   # Live Real-Time Stock Signal Bot (Entry, Stop-Loss, Take-Profit & R:R Ratios)
 ├── mean_reversion_pairs_bot.py# Statistical Arbitrage & Pairs Trading Bot (Z-Score Divergence Strategy)
 ├── quant_bot.py               # Autonomous AI Trading Bot (Data Ingestion, Signals & Position Sizing)
@@ -36,7 +38,12 @@ quant-ai-starter-kit/
 ```bash
 git clone https://github.com/kinnor/quant-ai-starter-kit.git
 cd quant-ai-starter-kit
-pip install pandas numpy yfinance matplotlib
+pip install pandas numpy yfinance matplotlib streamlit
+```
+
+### 2. Launch Interactive Web Dashboard
+```bash
+streamlit run dashboard.py
 ```
 
 ### 2. Run Live Stock Signals (Entry, Stop-Loss & Take-Profit)
