@@ -11,16 +11,17 @@ Official Channel: https://youtube.com/@QuantumGazeInc
 """
 
 import sys
+import os
 import ssl
 import math
 import logging
 from datetime import datetime
 
-# Windows SSL and stdout encoding fix
-try:
+# TLS certificate verification stays ON by default. Some locked-down corporate
+# networks intercept TLS and break yfinance; ONLY in that case, and knowing the
+# risk, set QUANT_AI_INSECURE_SSL=1 to disable verification.
+if os.environ.get("QUANT_AI_INSECURE_SSL") == "1":
     ssl._create_default_https_context = ssl._create_unverified_context
-except AttributeError:
-    pass
 
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8")

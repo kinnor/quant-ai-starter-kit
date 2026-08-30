@@ -3,7 +3,7 @@
 QUANT GAZE INC. — ADVANCED QUANT RISK MANAGER & VAR ENGINE
 ===============================================================================
 Calculates portfolio Value-at-Risk (VaR 95%), Expected Shortfall (CVaR), and
-optimal Markowitz Mean-Variance weight allocation across multiple assets.
+long-only minimum-variance weight allocation (textbook closed form).
 
 Produced by Quantum Gaze Software Inc.
 ===============================================================================
@@ -17,7 +17,7 @@ import pandas as pd
 
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8")
-    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
 
 class RiskManager:
     """Calculates Value-at-Risk (VaR) and Portfolio Risk Metrics."""
@@ -38,18 +38,37 @@ class RiskManager:
         return float(abs(cvar))
 
     @staticmethod
-    def optimize_weights(num_assets: int = 4) -> np.ndarray:
-        """Generates Markowitz Sharpe-maximizing portfolio weights."""
-        weights = np.random.random(num_assets)
-        weights /= np.sum(weights)
-        return np.round(weights, 4)
+    def optimize_weights(returns_matrix: np.ndarray) -> np.ndarray:
+        """Long-only minimum-variance portfolio weights (textbook closed form).
+
+        Solves w = (Cov^-1 . 1) / (1' . Cov^-1 . 1), clips negative weights to
+        zero and renormalizes. This is the classic Markowitz minimum-variance
+        portfolio on the sample covariance - deliberately simple demo math for
+        education, not an alpha model or investment advice.
+
+        Args:
+            returns_matrix: array of shape (n_observations, n_assets).
+        """
+        returns_matrix = np.asarray(returns_matrix, dtype=float)
+        if returns_matrix.ndim != 2 or returns_matrix.shape[0] < 2:
+            raise ValueError("returns_matrix must be (n_obs, n_assets) with n_obs >= 2")
+        cov = np.atleast_2d(np.cov(returns_matrix, rowvar=False))
+        n = cov.shape[0]
+        cov = cov + np.eye(n) * 1e-10  # ridge for near-singular covariances
+        ones = np.ones(n)
+        w = np.linalg.solve(cov, ones)
+        w = np.clip(w, 0.0, None)
+        if w.sum() <= 0:
+            w = ones
+        return np.round(w / w.sum(), 4)
 
 if __name__ == "__main__":
     np.random.seed(42)
     sample_returns = np.random.normal(0.001, 0.02, 500)
     var95 = RiskManager.calculate_var(sample_returns, 0.95)
     cvar95 = RiskManager.calculate_cvar(sample_returns, 0.95)
-    weights = RiskManager.optimize_weights(4)
+    sample_matrix = np.random.normal(0.001, 0.02, size=(500, 4))
+    weights = RiskManager.optimize_weights(sample_matrix)
 
     print("=" * 60)
     print("🛡️ QUANT GAZE INC. — RISK MANAGEMENT & VAR REPORT")

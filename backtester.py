@@ -6,22 +6,23 @@ Runs historical backtests on quantitative momentum & risk-adjusted strategies,
 calculating CAGR, Max Drawdown, Win Rate, and Sharpe Ratio vs S&P 500 benchmark.
 
 Produced by Quantum Gaze Software Inc.
-Official Channel: https://youtube/@QuantumGazeInc
+Official Channel: https://www.youtube.com/@QuantumGazeInc
 ===============================================================================
 """
 
 import sys
+import os
 import ssl
 import logging
 import numpy as np
 import pandas as pd
 from datetime import datetime
 
-# Windows SSL and stdout encoding fix
-try:
+# TLS certificate verification stays ON by default. Some locked-down corporate
+# networks intercept TLS and break yfinance; ONLY in that case, and knowing the
+# risk, set QUANT_AI_INSECURE_SSL=1 to disable verification.
+if os.environ.get("QUANT_AI_INSECURE_SSL") == "1":
     ssl._create_default_https_context = ssl._create_unverified_context
-except AttributeError:
-    pass
 
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8")
@@ -39,20 +40,31 @@ class QuantBacktester:
         self.ticker = ticker
         self.period = period
         self.initial_capital = initial_capital
+        self.data_source = "UNKNOWN"
 
-    def fetch_data() -> pd.DataFrame:
+    def fetch_data(self) -> pd.DataFrame:
         df = pd.DataFrame()
         try:
             df = yf.download(self.ticker, period=self.period, progress=False)
         except Exception:
             pass
 
+        if isinstance(df.columns, pd.MultiIndex):
+            df.columns = df.columns.get_level_values(0)
+
         if df.empty or len(df) < 30:
+            # Offline fallback: SYNTHETIC price path so the demo still runs without
+            # market access. Output is explicitly labelled SIMULATED - it must never
+            # be presented as real backtest results.
+            logger.warning("[%s] Live market data unavailable - using SIMULATED demo data.", self.ticker)
+            self.data_source = "SIMULATED (market data unavailable)"
             dates = pd.date_range(end=datetime.now(), periods=250, freq="B")
             np.random.seed(42)
             returns = np.random.normal(0.0012, 0.014, size=len(dates))
             price_path = 150.0 * np.exp(np.cumsum(returns))
             df = pd.DataFrame({'Close': price_path}, index=dates)
+        else:
+            self.data_source = "LIVE (yfinance)"
 
         df['SMA_20'] = df['Close'].rolling(window=20).mean()
         df['SMA_50'] = df['Close'].rolling(window=50).mean()
@@ -94,10 +106,14 @@ class QuantBacktester:
         print("=" * 65)
         print(f"💰 Initial Capital        : ${self.initial_capital:,.2f}")
         print(f"🏆 Final Strategy Equity  : ${df['Strategy_Equity'].iloc[-1]:,.2f} ({total_strategy_return*100:+.2f}%)")
-        print(f"📈 Benchmark SPY Equity   : ${df['Benchmark_Equity'].iloc[-1]:,.2f} ({total_benchmark_return*100:+.2f}%)")
+        print(f"📈 Benchmark (Buy & Hold)  : ${df['Benchmark_Equity'].iloc[-1]:,.2f} ({total_benchmark_return*100:+.2f}%)")
         print(f"⚡ Strategy Sharpe Ratio  : {sharpe:.2f}")
         print(f"📉 Maximum Drawdown       : {max_drawdown*100:.2f}%")
         print(f"🎯 Win Rate               : {win_rate*100:.1f}%")
+        print(f"🛰️ Data Source            : {self.data_source}")
+        if self.data_source.startswith("SIMULATED"):
+            print("⚠️  SIMULATED DATA NOTICE: no live market data was available - these")
+            print("    figures come from a synthetic random-walk demo path, NOT real markets.")
         print("=" * 65)
 
         return {
@@ -106,7 +122,8 @@ class QuantBacktester:
             "benchmark_return": float(total_benchmark_return),
             "sharpe_ratio": float(sharpe),
             "max_drawdown": float(max_drawdown),
-            "win_rate": float(win_rate)
+            "win_rate": float(win_rate),
+            "data_source": self.data_source
         }
 
 if __name__ == "__main__":

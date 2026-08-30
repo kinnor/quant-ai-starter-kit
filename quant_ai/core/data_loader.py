@@ -28,11 +28,19 @@ class DataLoader:
         except Exception as e:
             logger.warning(f"Live data fetch error for {ticker}: {e}")
 
+        if isinstance(df.columns, pd.MultiIndex):
+            df.columns = df.columns.get_level_values(0)
+
         if df.empty or len(df) < 20:
+            # Offline fallback: SYNTHETIC path, explicitly labelled SIMULATED.
+            logger.warning("[%s] Live market data unavailable - using SIMULATED demo data.", ticker)
             dates = pd.date_range(end=datetime.now(), periods=120, freq="B")
             np.random.seed(abs(hash(ticker)) % 1000)
             returns = np.random.normal(0.001, 0.015, size=len(dates))
             price_path = 150.0 * np.exp(np.cumsum(returns))
             df = pd.DataFrame({'Close': price_path, 'High': price_path*1.01, 'Low': price_path*0.99}, index=dates)
+            df.attrs["data_source"] = "SIMULATED (market data unavailable)"
+        else:
+            df.attrs["data_source"] = "LIVE (yfinance)"
 
         return df

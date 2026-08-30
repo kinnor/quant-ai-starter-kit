@@ -10,6 +10,7 @@ Produced by Quantum Gaze Software Inc.
 """
 
 import sys
+import os
 import ssl
 import json
 import logging
@@ -17,11 +18,11 @@ import numpy as np
 import pandas as pd
 from datetime import datetime
 
-# Windows SSL and stdout encoding fix
-try:
+# TLS certificate verification stays ON by default. Some locked-down corporate
+# networks intercept TLS and break yfinance; ONLY in that case, and knowing the
+# risk, set QUANT_AI_INSECURE_SSL=1 to disable verification.
+if os.environ.get("QUANT_AI_INSECURE_SSL") == "1":
     ssl._create_default_https_context = ssl._create_unverified_context
-except AttributeError:
-    pass
 
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8")

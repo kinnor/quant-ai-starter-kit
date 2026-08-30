@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+portfolio.json
+live_signals.json
+quant_performance.png
+.venv/
+venv/

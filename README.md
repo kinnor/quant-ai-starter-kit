@@ -125,10 +125,12 @@ $$\text{Sharpe Ratio} = \frac{E[R_p - R_f]}{\sigma_p} \times \sqrt{252}$$
 ## 🏢 Corporate Info & Community
 
 - 🏢 **Produced by**: **Quantum Gaze Software Inc.**
-- 📺 **Official YouTube Channel**: [Quantum Gaze Inc. on YouTube](https://youtube/@QuantumGazeInc)
+- 📺 **Official YouTube Channel**: [Quantum Gaze Inc. on YouTube](https://www.youtube.com/@QuantumGazeInc)
 - 🌐 **Official Website**: Quantum Gaze Software Inc.
 
 ---
 
 ## 📄 License
-This starter kit is released under the **MIT License**. Feel free to use, modify, and build upon it!
+This starter kit is released under the **MIT License** — see [LICENSE](LICENSE). Feel free to use, modify, and build upon it! Educational software only: nothing in this repository is investment advice, and no strategy performance is claimed.
+
+**TLS note:** certificate verification is ON by default. Only on locked-down corporate networks that intercept TLS, set `QUANT_AI_INSECURE_SSL=1` (at your own risk).
